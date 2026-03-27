@@ -1,0 +1,206 @@
+---
+#influxdb url
+InfluxdbUrl: http://victoriametrics:8428
+
+# influxdb bucket config, if victoriametrics not use
+InfluxdbBucket: aliyun
+InfluxdbOrg: ops  
+InfluxdbToken: ==  
+
+#ali login role config
+AccessKeyId: xxx
+AccessKeySecret: xxx
+
+AliCmsTimeRange: "-60m" 
+AliCmsJobLine: 5
+AliCmsCron: 60
+AliCmsEndpoint: metrics.cn-hangzhou.aliyuncs.com
+AliCmsFinds: [ "Minimum", "Maximum" , "Average", "Sum", "Value"]
+
+
+AliCmsDescribeMetricList:
+  - Namespace:  acs_opensearch
+    MetricName:
+    - DocSizebyApp
+    - DocSizeRatiobyApp
+    - DocCountbyApp
+    - QPSbyApp
+    - LossQPSbyApp
+    - LatencybyApp
+    - ComputeResourcebyApp
+    - ComputeResourceRatiobyApp
+    - ComputeCostbyApp
+    - DailyPeakComputeResourcebyApp
+    - app_batch_import_throughput
+    - app_batch_read_tps
+    - app_realtime_input_throughput
+    - app_realtime_trigger_latency
+    - app_realtime_write_latency
+    - app_rt_write_tps
+    - app_write_rate_limit_qps
+
+  - Namespace:  waf
+    MetricName:
+    - 5XX_ratio
+    - 4XX_ratio
+    - acl_blocks_5m
+    - acl_rate_5m
+    - cc_blocks_5m
+    - cc_rate_5m
+    - qps
+    - qps_ratio
+    - qps_ratio_down
+    - waf_blocks_5m
+    - waf_rate_5m
+    
+  - Namespace:  acs_slb_dashboard
+    MetricName:
+    - ActiveConnection
+    - DropConnection
+    - DropPacketRX
+    - DropPacketTX
+    - DropTrafficRX
+    - DropTrafficTX
+    - HeathyServerCount
+    - InactiveConnection
+    - InstanceActiveConnection
+    - InstanceDropConnection
+    - InstanceDropPacketRX
+    - InstanceDropPacketTX
+    - InstanceDropTrafficRX
+    - InstanceDropTrafficTX
+    - InstanceInactiveConnection
+    - InstanceMaxConnection
+    - InstanceMaxConnectionUtilization
+    - InstanceNewConnection
+    - InstanceNewConnectionUtilization
+    - InstancePacketRX
+    - InstancePacketTX
+    - InstanceQps
+    - InstanceQpsUtilization
+    - InstanceRt
+    - InstanceStatusCode2xx
+    - InstanceStatusCode3xx
+    - InstanceStatusCode4xx
+    - InstanceStatusCode5xx
+    - InstanceStatusCodeOther
+    - InstanceTrafficRX
+    - InstanceTrafficTX
+    - InstanceTrafficTXUtilization
+    - InstanceUpstreamCode4xx
+    - InstanceUpstreamCode5xx
+    - InstanceUpstreamRt
+    - MaxConnection
+    - NewConnection
+    - PacketRX
+    - PacketTX
+    - Qps
+    - Rt
+    - StatusCode2xx
+    - StatusCode3xx
+    - StatusCode4xx
+    - StatusCode5xx
+    - StatusCodeOther
+    - TrafficRXNew
+    - TrafficTXNew
+    - UnhealthyServerCount
+    - UnhealthyServerCountWithRule
+    - UpstreamCode4xx
+    - UpstreamCode5xx
+    - UpstreamRt
+
+  - Namespace:  acs_polardb
+    MetricName:
+    - cluster_active_sessions
+    - cluster_connection_utilization
+    - cluster_cpu_utilization
+    - cluster_data_io
+    - cluster_data_iops
+    - cluster_iops
+    - cluster_mem_hit_ratio
+    - cluster_memory_utilization
+    - cluster_qps
+    - cluster_slow_queries_ps
+    - cluster_tps
+    - cluster_replica_lag
+    - cluster_total_session
+    - cluster_output_traffic
+    - cluster_mps
+    - cluster_iops_usage
+    - cluster_input_traffic
+
+  - Namespace:  acs_vpc_eip
+    MetricName:
+    - in_ratelimit_drop_speed
+    - net.rx
+    - net.rxPkgs
+    - net.tx
+    - net.txPkgs
+    - net_in.rate_percentage
+    - net_out.rate_percentage
+    - net_rx.rate
+    - net_rxPkgs.rate
+    - net_tx.rate
+    - net_txPkgs.rate
+    - out_ratelimit_drop_speed
+
+  - Namespace:  acs_dts
+    MetricName:
+    - SynchronizationLatency
+
+
+  - Namespace:  acs_rocketmq
+    MetricName:
+    - ConsumerLag
+    - ConsumerLagLatencyPerGid
+    - ConsumerLagLatencyPerGidTopic
+    - ConsumerLagPerGidTopic
+    - InstanceApiCallTps
+    - InstanceInternetFlowoutBandwidth
+    - InstanceReceiveApiCallTps
+    - InstanceSendApiCallTps
+    - InstanceStorageSize
+    - ReadyMessageQueueTime
+    - ReadyMessageQueueTimePerGidTopic
+    - ReadyMessages
+    - ReadyMessagesPerGidTopic
+    - ReceiveMessageCountPerGid
+    - ReceiveMessageCountPerGidTopic
+    - ReceiveMessageCountPerInstance
+    - ReceiveMessageCountPerTopic
+    - SendDLQMessageCountPerGid
+    - SendDLQMessageCountPerGidTopic
+    - SendMessageCountPerInstance
+    - SendMessageCountPerTopic
+    - ThrottledReceiveRequestsPerGid
+    - ThrottledReceiveRequestsPerGidTopic
+    - ThrottledReceiveRequestsPerInstance
+    - ThrottledSendRequestsPerInstance
+    - ThrottledSendRequestsPerTopic
+
+  - Namespace:  acs_kafka
+    MetricName:
+    - cluster_message_input
+    - group_message_num_output
+    - group_message_num_output_onetopic
+    - group_message_num_output_onetopic_onepartition
+    - instance_disk_capacity
+    - instance_disk_log_size
+    - instance_internet_rx.rate
+    - instance_internet_rxrate
+    - instance_internet_tx.rate
+    - instance_internet_txrate
+    - instance_message_input
+    - instance_message_num_input
+    - instance_message_num_output
+    - instance_message_output
+    - instance_reqs_input
+    - instance_reqs_output
+    - message_accumulation
+    - message_accumulation_onetopic
+    - topic_message_input
+    - topic_message_num_input
+    - topic_message_num_output
+    - topic_message_output
+    - topic_reqs_input
+    - topic_reqs_output

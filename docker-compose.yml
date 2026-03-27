@@ -1,0 +1,56 @@
+version: "3.3"
+
+services:
+  aliyun-collection:
+    container_name: aliyun-collection
+    image: alpine:latest
+    volumes:
+      - ./:/app
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    working_dir: /app
+    command: ./aliyun-collection
+    ports:
+      - 8532:8532
+
+  victoriametrics:
+    container_name: victoriametrics
+    image: victoriametrics/victoria-metrics:latest
+    ports:
+      - 8428:8428
+      - 8089:8089
+      - 8089:8089/udp
+      - 2003:2003
+      - 2003:2003/udp
+      - 4242:4242
+    volumes:
+      - ./vmdata:/storage
+    command:
+      - -memory.allowedPercent=99
+      - -search.cacheTimestampOffset=120m
+      - -storage.cacheSizeIndexDBTagFilters=3GB
+      - -storage.cacheSizeStorageTSID=6GB
+      - -storage.cacheSizeIndexDBDataBlocks=2GB
+      - -storage.cacheSizeIndexDBIndexBlocks=2GB
+      - --storageDataPath=/storage
+      - --graphiteListenAddr=:2003
+      - --opentsdbListenAddr=:4242
+      - --httpListenAddr=:8428
+      - --influxListenAddr=:8089
+      - --vmalert.proxyURL=http://vmalert:8880
+      - -retentionPeriod=1900d
+      - -storage.minFreeDiskSpaceBytes=10GB
+      - -search.logSlowQueryDuration=10s
+      - -search.maxSamplesPerQuery=100000000000
+      - -search.maxGraphiteSeries=3000000
+      - -search.maxUniqueTimeseries=2400000
+      - -search.maxQueryDuration=180s
+      - -search.maxQueryLen=64MB
+      - -usePromCompatibleNaming
+    restart: always
+
+networks:
+  default:
+    external: true
+    name: share
