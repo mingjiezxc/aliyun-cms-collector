@@ -1,7 +1,7 @@
+SHELL := /bin/bash
 .PHONY: all build  run  docker help release clean
 BIN_FILE=aliyun-collection
 DIST_DIR=dist
-PLATFORMS="linux/amd64" "linux/arm64" "darwin/amd64" "darwin/arm64" "windows/amd64"
 
 all: build docker
 push: build pushGithub
@@ -34,17 +34,51 @@ clean:
 	@rm -f $(BIN_FILE)
 
 release: clean
-	@echo "Building release binaries..."
-	@mkdir -p $(DIST_DIR)
-	@for platform in $(PLATFORMS); do \
-		GOOS=$${platform%/*}; \
-		GOARCH=$${platform#*/}; \
-		OUTPUT=$(DIST_DIR)/$(BIN_FILE)-$${GOOS}-$${GOARCH}; \
-		if [ "$${GOOS}" = "windows" ]; then OUTPUT=$${OUTPUT}.exe; fi; \
-		echo "  -> $$OUTPUT"; \
-		CGO_ENABLED=0 GOOS=$${GOOS} GOARCH=$${GOARCH} go build -a -installsuffix cgo -o $$OUTPUT .; \
-	done
-	@echo "Release build completed in $(DIST_DIR)/"
+	@echo "🚀 准备发布版本..."
+	@if ! command -v gh &> /dev/null; then \
+		echo "❌ 错误: 未找到 GitHub CLI (gh) 命令。"; \
+		echo "   请先根据文档安装: https://github.com/cli/cli#installation"; \
+		exit 1; \
+	fi
+	@if ! git diff-index --quiet HEAD --; then \
+		echo "❌ 错误: 你的 Git 工作区有未提交的更改。请先提交或暂存。"; \
+		exit 1; \
+	fi
+	@echo "✅ Git 工作区干净，准备开始构建..."
+	@last_tag=$$(git describe --tags --abbrev=0 2>/dev/null || true); \
+	if [ -z "$$last_tag" ]; then \
+		VERSION="v0.0.1"; \
+	else \
+		numver=$${last_tag#v}; \
+		IFS='.' read -r MAJOR MINOR PATCH <<< "$$numver"; \
+		PATCH=$$((PATCH + 1)); \
+		VERSION="v$${MAJOR}.$${MINOR}.$${PATCH}"; \
+	fi; \
+	echo "ℹ️ 自动计算版本为: $$VERSION"; \
+	echo "🛠️ 正在为 Linux, Windows, macOS 交叉编译..."; \
+	mkdir -p $(DIST_DIR); \
+	GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o "$(DIST_DIR)/$(BIN_FILE)-linux-amd64" .; \
+	GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o "$(DIST_DIR)/$(BIN_FILE)-windows-amd64.exe" .; \
+	GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o "$(DIST_DIR)/$(BIN_FILE)-macos-amd64" .; \
+	if [ $$? -ne 0 ]; then echo "❌ 编译失败。"; exit 1; fi; \
+	echo "✅ 编译成功！"; \
+	echo "📦 正在打包文件..."; \
+	cd $(DIST_DIR); \
+	zip "$(BIN_FILE)-windows-amd64.zip" "$(BIN_FILE)-windows-amd64.exe"; \
+	tar -czvf "$(BIN_FILE)-linux-amd64.tar.gz" "$(BIN_FILE)-linux-amd64"; \
+	tar -czvf "$(BIN_FILE)-macos-amd64.tar.gz" "$(BIN_FILE)-macos-amd64"; \
+	rm "$(BIN_FILE)-windows-amd64.exe" "$(BIN_FILE)-linux-amd64" "$(BIN_FILE)-macos-amd64"; \
+	cd ..; \
+	echo "✅ 打包完成！"; \
+	echo "🔖 正在创建并推送 Git 标签: $$VERSION"; \
+	git tag -a "$$VERSION" -m "Release $$VERSION"; \
+	git push origin "$$VERSION"; \
+	if [ $$? -ne 0 ]; then echo "❌ 推送标签失败。请检查你的 Git 远程配置和权限。"; exit 1; fi; \
+	echo "✅ 标签已成功推送到远程仓库！"; \
+	echo "🎉 正在创建 GitHub Release 并上传产物..."; \
+	gh release create "$$VERSION" ./$(DIST_DIR)/* --title "Release $$VERSION" --generate-notes; \
+	if [ $$? -ne 0 ]; then echo "❌ 创建 Release 失败。请检查 gh 是否已登录 (gh auth status) 并有足够权限。"; exit 1; fi; \
+	echo "✅ 发布完成！"
 
 help:
 	@echo "make 格式化go代码 并编译生成二进制文件"
