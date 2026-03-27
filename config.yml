@@ -17,7 +17,7 @@ AliCmsCron: 60
 AliCmsEndpoint: metrics.cn-hangzhou.aliyuncs.com
 AliCmsFinds: [ "Minimum", "Maximum" , "Average", "Sum", "Value"]
 
-
+# https://help.aliyun.com/document_detail/163515.htm?spm=a2c4g.11186623.0.0.44d65c58onsf7F
 AliCmsDescribeMetricList:
   - Namespace:  acs_opensearch
     MetricName:
